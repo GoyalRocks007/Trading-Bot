@@ -2,6 +2,7 @@ package order
 
 import (
 	"trading-bot/internal/models"
+	"trading-bot/internal/modules/utils"
 
 	"gorm.io/gorm"
 )
@@ -25,6 +26,8 @@ type IOrderRepo interface {
 	UpdateOrderStatus(order *models.Order) error
 	CreatePosition(position *models.Position) error
 	UpdatePosition(position *models.Position) error
+	GetAllPositionsForTheDay() ([]*models.Position, error)
+	GetAllPositionsForADate(date string) ([]*models.Position, error)
 }
 
 type OrderRepo struct {
@@ -45,4 +48,18 @@ func (o *OrderRepo) CreatePosition(position *models.Position) error {
 
 func (o *OrderRepo) UpdatePosition(position *models.Position) error {
 	return o.Db.Model(&models.Position{}).Where("id = ?", position.Id).Updates(position).Error
+}
+
+func (o *OrderRepo) GetAllPositionsForTheDay() ([]*models.Position, error) {
+	positions := []*models.Position{}
+	startTime, _ := utils.GetParticularLocalTime(9, 0)
+	endTime, _ := utils.GetParticularLocalTime(16, 0)
+	return positions, o.Db.Where("created_at >= ? AND created_at < ?", startTime.Unix(), endTime.Unix()).Find(&positions).Error
+}
+
+func (o *OrderRepo) GetAllPositionsForADate(date string) ([]*models.Position, error) {
+	positions := []*models.Position{}
+	startTime, _ := utils.GetLocalTimeFromDateAndTime(date, 9, 0) //utils.GetParticularLocalTime(9, 0)
+	endTime, _ := utils.GetLocalTimeFromDateAndTime(date, 16, 0)  //utils.GetParticularLocalTime(16, 0)
+	return positions, o.Db.Where("created_at >= ? AND created_at < ?", startTime.Unix(), endTime.Unix()).Find(&positions).Error
 }

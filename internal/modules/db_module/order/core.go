@@ -23,6 +23,8 @@ type IOrderCore interface {
 	UpdateOrder(order *models.Order) error
 	CreatePosition(position *models.Position) error
 	UpdatePosition(position *models.Position) error
+	GetAllPositionsForTheDay() ([]*models.Position, error)
+	GetAllPositionsForADate(date string) ([]*models.Position, error)
 }
 
 type OrderCore struct {
@@ -43,4 +45,12 @@ func (o *OrderCore) CreatePosition(position *models.Position) error {
 
 func (o *OrderCore) UpdatePosition(position *models.Position) error {
 	return o.repo.UpdatePosition(position)
+}
+
+func (o *OrderCore) GetAllPositionsForTheDay() ([]*models.Position, error) {
+	return o.repo.GetAllPositionsForTheDay()
+}
+
+func (o *OrderCore) GetAllPositionsForADate(date string) ([]*models.Position, error) {
+	return o.repo.GetAllPositionsForADate(date)
 }

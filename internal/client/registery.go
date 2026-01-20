@@ -3,7 +3,6 @@ package client
 import (
 	feedclient "trading-bot/internal/client/feed_client"
 	"trading-bot/internal/client/publisher"
-	"trading-bot/internal/models"
 )
 
 var (
@@ -27,7 +26,7 @@ func (cr *ClientRegistry) WithPublisher(brokers []string) *ClientRegistry {
 	return cr
 }
 
-func (cr *ClientRegistry) WithFeedClient(feedclientName feedclient.FeedClientName, bus *models.Bus) *ClientRegistry {
-	cr.FeedClient = feedclient.FeedClientFactory(feedclientName, bus)
+func (cr *ClientRegistry) WithFeedClient(feedclientName feedclient.FeedClientName) *ClientRegistry {
+	cr.FeedClient = feedclient.FeedClientFactory(feedclientName)
 	return cr
 }
