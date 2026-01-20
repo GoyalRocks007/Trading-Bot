@@ -52,6 +52,15 @@ type Position struct {
 	Status PositionStatus
 }
 
+type PositionPdfRow struct {
+	Symbol string
+	Side   Side
+	Qty    int
+	Entry  float64
+	Exit   float64
+	PnL    float64
+}
+
 type OrderEvent struct {
 	Type  OrderEventType
 	Order *Order

@@ -5,7 +5,6 @@ import (
 	"sync"
 	"trading-bot/internal/models"
 	"trading-bot/internal/modules/db_module/order"
-	"trading-bot/internal/modules/utils"
 	"trading-bot/logger"
 
 	"go.uber.org/zap"
@@ -28,11 +27,11 @@ func (p *PaperStrategy) PlaceOrder(order *models.Order) error {
 	err := p.OrderService.CreateOrder(order)
 	if err != nil {
 		logger.Log.Error("order couldn't be placed", zap.Error(err))
-		utils.SendEvent(&utils.NotificationEvent{
-			Subject: "Order couldn't be placed",
-			Body:    err.Error(),
-			To:      "uddyan.goyal@gmail.com",
-		})
+		// utils.SendEvent(&utils.NotificationEvent{
+		// 	Subject: "Order couldn't be placed",
+		// 	Body:    err.Error(),
+		// 	To:      "uddyan.goyal@gmail.com",
+		// })
 		return err
 	}
 	return nil
@@ -51,11 +50,11 @@ func (p *PaperStrategy) ClosePosition(position *models.Position) error {
 	err := p.OrderService.UpdatePosition(position)
 	if err != nil {
 		logger.Log.Error("position couldn't be closed", zap.Error(err))
-		utils.SendEvent(&utils.NotificationEvent{
-			Subject: "Position couldn't be closed",
-			Body:    err.Error(),
-			To:      "uddyan.goyal@gmail.com",
-		})
+		// utils.SendEvent(&utils.NotificationEvent{
+		// 	Subject: "Position couldn't be closed",
+		// 	Body:    err.Error(),
+		// 	To:      "uddyan.goyal@gmail.com",
+		// })
 		return err
 	}
 	p.DeletePosSafe(position)
@@ -172,7 +171,8 @@ func (p *PaperStrategy) Runner(ctx context.Context, bus *models.Bus, wg *sync.Wa
 						}
 					}
 				}
-
+			case <-ctx.Done():
+				return
 			}
 
 		}

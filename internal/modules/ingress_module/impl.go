@@ -53,7 +53,7 @@ func (im *IngressModule) Runner(ctx context.Context, bus *models.Bus, interval t
 				if !exists || !tick.Time.Before(c.End) {
 					// flush old candle if exists
 					if exists {
-						logger.Log.Info("emitting candle", zap.String("symbol", c.Symbol))
+						logger.Log.Info("emitting candle", zap.String("symbol", c.Symbol), zap.Any("candle", c))
 						out <- *c
 					}
 

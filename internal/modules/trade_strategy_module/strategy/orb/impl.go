@@ -21,6 +21,7 @@ type ORB struct {
 }
 
 func NewORB(dayStart time.Time, orbWindow time.Duration, riskStrategy riskmodule.IRiskModule) *ORB {
+	logger.Log.Info(fmt.Sprintf("ORB window: %s - %s", dayStart, dayStart.Add(orbWindow)))
 	return &ORB{
 		start:        dayStart,
 		end:          dayStart.Add(orbWindow),
@@ -29,6 +30,7 @@ func NewORB(dayStart time.Time, orbWindow time.Duration, riskStrategy riskmodule
 		locked:       map[string]bool{},
 		RiskStrategy: riskStrategy,
 	}
+
 }
 
 func (o *ORB) Core(c models.Candle) *models.Order {

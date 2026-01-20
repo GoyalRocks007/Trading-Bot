@@ -23,7 +23,7 @@ var (
 
 	zerodhaFeedClient *ZerodhaFeedClient
 
-	GetZerodhaFeedClient = func(bus *models.Bus) *ZerodhaFeedClient {
+	GetZerodhaFeedClient = func() *ZerodhaFeedClient {
 		api_key = os.Getenv("KITE_API_KEY")
 		api_secret = os.Getenv("KITE_API_SECRET")
 		if zerodhaFeedClient == nil {
@@ -31,8 +31,7 @@ var (
 			kc := kiteconnect.New(api_key)
 
 			zerodhaFeedClient = &ZerodhaFeedClient{
-				kc:  kc,
-				bus: bus,
+				kc: kc,
 			}
 		}
 		return zerodhaFeedClient
@@ -44,6 +43,7 @@ type ZerodhaFeedClient struct {
 	ticker *kiteticker.Ticker
 	bus    *models.Bus
 	tokens []uint32
+	ctx    context.Context
 }
 
 func (zc *ZerodhaFeedClient) StartAuth(ctx context.Context) (string, error) {
@@ -63,7 +63,7 @@ func (zc *ZerodhaFeedClient) HandleCallback(ctx context.Context, r *http.Request
 }
 
 func (zc *ZerodhaFeedClient) Subscribe() error {
-	tokens := []uint32{16401, 738561, 60417, 1304833, 2707457}
+	tokens := []uint32{6401, 738561, 60417, 1304833, 2707457, 1277953, 3849985, 3365633, 128094212, 502785, 1629185, 758529}
 	zc.tokens = tokens
 	if zc.ticker != nil {
 		if err := zc.ticker.Subscribe(tokens); err != nil {
@@ -123,6 +123,8 @@ func (zc *ZerodhaFeedClient) registerCallbacks() {
 
 func (zc *ZerodhaFeedClient) Stop() error {
 	if zc.ticker != nil {
+		zc.ticker.SetReconnectMaxRetries(0)
+		zc.ticker.SetAutoReconnect(false)
 		return zc.ticker.Close()
 	}
 	return fmt.Errorf("ticker not initialized")
@@ -133,11 +135,12 @@ func (zc *ZerodhaFeedClient) Init() {
 	zc.ticker = kt
 }
 
-func (zc *ZerodhaFeedClient) Start(wg *sync.WaitGroup) error {
+func (zc *ZerodhaFeedClient) Start(wg *sync.WaitGroup, bus *models.Bus) error {
 	zc.Init()
 	if zc.ticker == nil {
 		return fmt.Errorf("ticker not initialized")
 	}
+	zc.bus = bus
 	zc.registerCallbacks()
 	wg.Add(1)
 	go func() {
