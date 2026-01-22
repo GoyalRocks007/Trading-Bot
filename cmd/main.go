@@ -71,7 +71,8 @@ func main() {
 	if utils.WithinMarketHours() {
 		go bot.Start()
 	}
-	c := cron.New(cron.WithLocation(time.Local))
+	loc, _ := utils.GetLoc()
+	c := cron.New(cron.WithLocation(loc))
 
 	// Start at 9:15 AM
 	c.AddFunc("15 9 * * *", func() {

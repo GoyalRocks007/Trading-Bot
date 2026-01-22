@@ -30,6 +30,7 @@ type Bot struct {
 	cancel         context.CancelFunc
 	candleDuration time.Duration
 	StateRunning   bool
+	StrategyType   tradestrategymodule.TradeStrategyName
 	mu             sync.RWMutex
 }
 
@@ -49,6 +50,7 @@ func NewBot(strategy tradestrategymodule.TradeStrategyName, execution executionm
 		Risk:           riskInstance,
 		OpenPositions:  map[string]*models.Position{},
 		candleDuration: candleInterval,
+		StrategyType:   strategy,
 		StateRunning:   false,
 	}
 }
@@ -62,6 +64,7 @@ func (b *Bot) Start() error {
 	bus := models.NewBus(20000)
 	b.Bus = bus
 	b.wg = &sync.WaitGroup{}
+	b.Strategy = tradestrategymodule.TradeStrategyFactory(b.StrategyType, b.Risk)
 	b.ctx, b.cancel = context.WithCancel(context.Background())
 	b.FeedClient.Start(b.wg, b.Bus)
 	b.IngressModule.Runner(b.ctx, b.Bus, b.candleDuration, b.wg)
